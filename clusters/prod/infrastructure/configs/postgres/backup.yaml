@@ -14,6 +14,12 @@ spec:
       secretAccessKey: { name: b2-pg, key: ACCESS_SECRET_KEY }
     wal: { compression: gzip, maxParallel: 2 }
     data: { compression: gzip }
+  # Retention once a day (backups are nightly). Set explicitly: without this block the CRD default (1800) is not
+  # applied, the interval reads 0 and the plugin falls back to every 5 minutes. Each run reads every backup.info
+  # (GetObject, B2 Class B): 288 runs a day used up the daily Class B cap, and then Headscale's restore failed.
+  # A failed run is still retried every 5 minutes (plugin's fallback, not configurable).
+  instanceSidecarConfiguration:
+    retentionPolicyIntervalSeconds: 86400
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
