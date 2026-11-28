@@ -24,11 +24,17 @@ spec:
     # Not in place: kubelet refuses in-place resize for containers with swap (zram). --min-replicas=1: the default 2
     # never evicts single-replica workloads, most of ours. A single-replica pod restarts for that, about a minute.
     # One replica without a PodDisruptionBudget: with minAvailable 1 the budget would block every drain (kured).
+    #
+    # At most one eviction every 5 minutes (the default has no limit): on 2026-11-28 the updater evicted 22 pods within
+    # 4 minutes; their restarts peaked at once, and pods whose new request no node had free stayed Pending. One at a
+    # time, each new pod is scheduled and running before the next eviction. VPA still does not check that an evicted
+    # pod fits a node (its known limitations); that is what the priority tiers are for.
     updater:
       replicas: 1
       podDisruptionBudget: { enabled: false }
       extraArgs:
         - --min-replicas=1
+        - --eviction-rate-limit=0.0033
     recommender:
       # VPA never recommends less than 250 MB per pod by default: on 4 GB nodes that alone exceeds what the nodes can
       # allocate (Traefik, using ~55 MiB, got 250 MiB). A low floor lets measured usage set the requests.
