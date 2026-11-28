@@ -76,6 +76,14 @@ spec:
         passwordKey: admin-password
       envFromSecret: grafana-oidc
       grafana.ini:
+        # Grafana 13 runs every bundled datasource as its own backend process: 15 processes in the container, their
+        # binaries ~490 MiB of mapped files, and the working set peaked at 870 MiB while Grafana's own RSS stayed
+        # under 320 MiB. Only Prometheus (VictoriaMetrics) and Alertmanager are used; the rest is not loaded, and the
+        # app plugins Grafana downloads from its catalog on every start are off.
+        plugins:
+          preinstall_disabled: true
+          disable_plugins: >-
+            cloudwatch,elasticsearch,grafana-postgresql-datasource,grafana-pyroscope-datasource,influxdb,jaeger,loki,mssql,mysql,opentsdb,stackdriver,tempo,zipkin
         server:
           root_url: https://grafana.int.bulbashenko.com
         auth:
