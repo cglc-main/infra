@@ -75,6 +75,15 @@ spec:
         userKey: admin-user
         passwordKey: admin-password
       envFromSecret: grafana-oidc
+      # The datasources are read once, by an init container, instead of a sidecar that watches them all the time: an
+      # init container's request does not add to the pod's, so the pod needs ~96 MiB less room (VPA's recommendation
+      # for that sidecar). LIST reads and exits; no reload, Grafana starts after it. A changed datasource needs a
+      # restart of Grafana. Dashboards keep their watching sidecar.
+      sidecar:
+        datasources:
+          initDatasources: true
+          watchMethod: LIST
+          skipReload: true
       grafana.ini:
         # Grafana 13 runs every bundled datasource as its own backend process: 15 processes in the container, their
         # binaries ~490 MiB of mapped files, and the working set peaked at 870 MiB while Grafana's own RSS stayed

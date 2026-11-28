@@ -1,0 +1,13 @@
+# kube-system has no Goldilocks (k3s manages most of it), so the descheduler kept its chart's requests: 256Mi and 500m
+# for a pod that uses ~31 MiB. The same VPA Goldilocks creates elsewhere sizes its requests; the limits stay.
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: descheduler
+  namespace: kube-system
+spec:
+  targetRef: { apiVersion: apps/v1, kind: Deployment, name: descheduler }
+  updatePolicy: { updateMode: Recreate }
+  resourcePolicy:
+    containerPolicies:
+      - { containerName: "*", controlledValues: RequestsOnly }

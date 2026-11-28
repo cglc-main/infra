@@ -122,6 +122,14 @@ write_files:
         - default-unreachable-toleration-seconds=30
       kubelet-arg:
         - config=/etc/rancher/k3s/kubelet.yaml
+
+  # k3s is one Go process (apiserver, etcd, controllers, kubelet). With Go's default GOGC=100 its heap grows to twice
+  # the live heap before each collection: live ~470-530 MiB, next GC at 930-1056 MiB (go_memstats, 2026-11-28).
+  # GOGC=50 collects at 1.5x the live heap instead, for more frequent GC (CPU was 17-38 % of the node). k3s's unit
+  # reads /etc/default/k3s; the installer rewrites k3s.service.env, not this file.
+  - path: /etc/default/k3s
+    content: |
+      GOGC=50
       # etcd snapshots to Backblaze B2, every 6 hours, kept 2 days.
       etcd-snapshot-schedule-cron: "0 */6 * * *"
       etcd-snapshot-retention: 8
