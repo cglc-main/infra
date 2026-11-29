@@ -1,6 +1,6 @@
 # Two instances on different nodes (local disks). A replica takes over when the primary's node is lost; with
 # `dataDurability: preferred` a commit waits for the replica while it is there, so a failover loses no transactions,
-# and writes go on alone while it is not. WAL and daily base backups go to Backblaze B2 (backup.yaml).
+# and writes go on alone while it is not. WAL and daily base backups go to Cloudflare R2 (backup.yaml).
 # Apps connect to pg-rw.data.svc.cluster.local:5432 with sslmode=verify-full against the CA in the ConfigMap
 # internal-ca (components/internal-ca), which signs the server certificate below.
 apiVersion: cert-manager.io/v1
@@ -55,7 +55,7 @@ spec:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
       parameters:
-        barmanObjectName: b2
+        barmanObjectName: r2
   managed:
     roles:
       - { name: kratos, login: true, ensure: present, passwordSecret: { name: pg-role-kratos } }

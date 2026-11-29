@@ -130,12 +130,12 @@ write_files:
   - path: /etc/default/k3s
     content: |
       GOGC=50
-      # etcd snapshots to Backblaze B2, every 6 hours, kept 2 days.
+      # etcd snapshots to Cloudflare R2, every 6 hours, kept 2 days.
       etcd-snapshot-schedule-cron: "0 */6 * * *"
       etcd-snapshot-retention: 8
       etcd-s3: true
-      etcd-s3-endpoint: s3.eu-central-003.backblazeb2.com
-      etcd-s3-region: eu-central-003
+      etcd-s3-endpoint: e6a72845a55a3840d8b52c2d7fdf3004.r2.cloudflarestorage.com
+      etcd-s3-region: auto
       etcd-s3-bucket: cglc-bucket
       etcd-s3-folder: etcd
       etcd-s3-access-key: "${etcd_s3_key}"

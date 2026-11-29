@@ -1,5 +1,5 @@
 # Headscale (hs.bulbashenko.com): the mesh VPN's control server. Nothing is kept on a node: the SQLite database lives
-# in an emptyDir, Litestream streams every change to B2 and restores it when the pod starts anywhere else.
+# in an emptyDir, Litestream streams every change to R2 and restores it when the pod starts anywhere else.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: headscale

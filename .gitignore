@@ -1,3 +1,5 @@
 .terraform/
 *.tfplan
 scripts/rebuild-cluster.sh
+# The cf CLI's local cache (created wherever it runs).
+.cloudflare/

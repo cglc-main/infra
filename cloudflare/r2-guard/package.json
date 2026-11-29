@@ -1,0 +1,15 @@
+{
+	"name": "cglc-r2-guard",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"deploy": "cf deploy",
+		"typecheck": "cf workers types && tsc"
+	},
+	"devDependencies": {
+		"@cloudflare/vite-plugin": "2.0.0-rc.6",
+		"cf": "1.0.0-rc.6",
+		"typescript": "7.0.2",
+		"vite": "8.4.0"
+	}
+}

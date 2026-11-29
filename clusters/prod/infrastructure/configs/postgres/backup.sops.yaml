@@ -1,10 +1,10 @@
 apiVersion: v1
 kind: Secret
 metadata:
-    name: b2-pg
+    name: r2-pg
 stringData:
-    ACCESS_KEY_ID: ENC[AES256_GCM,data:3QKURvNgguH94cd0GzNINlZvAIpp+WatBw==,iv:m8dOoMVA05+wR+hu8G7wDPNGaV8QOJi8cDGEzUaNWck=,tag:LRdFkg6FvvhJBK2RqUIqEQ==,type:str]
-    ACCESS_SECRET_KEY: ENC[AES256_GCM,data:HEKK5CPvQUb6Qh0bQR+2cyfimymzBdUKhbM/A1b1zw==,iv:3huDSfEb70UbSRHsiD+lEJe8lPcoyBDHdJcWSYRW1jU=,tag:wwxe6aE1tfYVusM8AuOXSw==,type:str]
+    ACCESS_KEY_ID: ENC[AES256_GCM,data:SgUCYfSL4mC/fI+5WjYzoCLVzdx12Mm9/Jr+6uDq54Q=,iv:URES7zsTQUdGANKlq91/Lh/6qVZ4FQc2qGWI1ThmjU0=,tag:AhbsD+f7mdaVuYSyIUFrnw==,type:str]
+    ACCESS_SECRET_KEY: ENC[AES256_GCM,data:0ofpctODYWYmyaj4LDLRoAzMTGGeW2Bk00W0FW9EtXeOZwozrqSRazyOmJh/CC3LwjqctKpxobTV7qtbfLYUDw==,iv:yfzR3Pzo/6hMJo2KnUdT23ch/GWNFxP0miQdxZ8mTS0=,tag:3nywCLwq/T0UhcNl2TuF0g==,type:str]
 sops:
     age:
         - enc: |
@@ -17,6 +17,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ajv2jeesvhqpn6pudqvjkvnujy32p22ytd78kt3r2yryqk79kazsjrv78h
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-11-25T22:22:35Z"
-    mac: ENC[AES256_GCM,data:hzEPlLB7eIf7xr7y1KqwTF4WrdLtqnzi1NJz3CEKknTwi+nq9KQW/aqsGMv0oq7TUFmSPZS5P3aLBb+9yuZ5+yiJ2fxAu6SEX/INDWLArLT7Lbm1jInnVH3dAt+RjdgYZdJsbbg7SqnY91IDE16lbBo3/YQcrf3ckkEIXmaIEA8=,iv:gtuhDyXEVu1Ebk1gijEsddEJraXPSiqcv/Wa6lph58o=,tag:3shJARA7HLXvxnu3P1Xtug==,type:str]
+    lastmodified: "2026-11-29T00:34:39Z"
+    mac: ENC[AES256_GCM,data:ObK1cTDI5r9W4eAxfjrssufa8IO1cPuFNruNd5PXUrNJ5FRXIjaq3JnCVvMT3GLfG4HOzCW3uB2VdG6Jo6pT/PCUq3aSL9CkSSN1BaojUptdGz9St5xecJF+aUcP4zLeZLKWjWLTEulYDMAK8LbTQfn396BRiFOpwA3DEwrennU=,iv:Y7iPT5HSdIgzdrZgRG8Ea62Ko7SLxWfK/iEsd1JTIcQ=,tag:djIyAXsycXXE7R6g6DhrTA==,type:str]
     version: 3.13.3

@@ -2,14 +2,9 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: headscale
-  annotations:
-    # VPA sets the requests when a pod is created, and never recreates it (Goldilocks' per-workload mode): every new
-    # pod restores the database from B2, and a VPA eviction on 2026-11-28 hit B2's daily download cap, so the restore
-    # failed and Headscale stayed down until the cap reset.
-    goldilocks.fairwinds.com/vpa-update-mode: initial
 spec:
   replicas: 1
-  # One writer at a time: the old pod stops before the new one restores from B2.
+  # One writer at a time: the old pod stops before the new one restores from R2.
   strategy: { type: Recreate }
   selector:
     matchLabels: { app: headscale }

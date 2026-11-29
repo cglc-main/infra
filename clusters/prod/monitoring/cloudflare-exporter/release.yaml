@@ -1,0 +1,39 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cloudflare-exporter
+  namespace: flux-system
+spec:
+  interval: 1h
+  targetNamespace: monitoring
+  releaseName: cloudflare-exporter
+  chart:
+    spec:
+      chart: cloudflare-exporter
+      version: 0.2.3
+      sourceRef: { kind: HelmRepository, name: lablabs }
+  install: { remediation: { retries: 3 } }
+  upgrade: { remediation: { retries: 3 } }
+  values:
+    image:
+      pullPolicy: IfNotPresent
+      # The chart's appVersion (0.0.16) predates the R2 metrics.
+      # renovate: datasource=docker depName=ghcr.io/lablabs/cloudflare_exporter
+      tag: 0.2.3
+    secretRef: cloudflare-exporter
+    env:
+      # Zones' HTTP analytics need a paid plan; R2 analytics do not. SCRAPE_INTERVAL stays at its default (60 s): each
+      # query reads Workers' invocations of one minute only, so a longer interval would miss most of the guard's runs.
+      - { name: FREE_TIER, value: "true" }
+    priorityClassName: tier-3
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 65532
+      runAsGroup: 65532
+      seccompProfile: { type: RuntimeDefault }
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities: { drop: [ALL] }
+    service:
+      addPrometheusScrapeAnnotation: false

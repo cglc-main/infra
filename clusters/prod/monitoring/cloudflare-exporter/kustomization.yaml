@@ -1,0 +1,10 @@
+# R2 usage for the alerts on the free tier (rules: release/stack.yaml, group r2). lablabs/cloudflare-exporter reads
+# Cloudflare's GraphQL analytics with a read-only token and exports cloudflare_r2_storage_bytes (per bucket),
+# cloudflare_r2_storage_total_bytes and cloudflare_r2_operation_count (per bucket and operation, today's total), and
+# the invocations of the R2 guard (cloudflare_worker_requests_count / _errors_count, script_name cglc-r2-guard).
+# The HelmRelease lives in flux-system like the other releases; the Secret in monitoring, where the pod reads it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - release.yaml
+  - secret.sops.yaml
