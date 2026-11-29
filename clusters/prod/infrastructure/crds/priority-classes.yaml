@@ -1,7 +1,8 @@
 # Who keeps running when memory runs short (a node lost): tier-3 is evicted and preempted first, tier-0 last.
 #   tier-0  the platform every app needs, and per-node agents that cannot move: Traefik, the SMB driver, the
 #           descheduler, node-exporter and vlagent (set explicitly)
-#   tier-1  what visitors and mail depend on: auth, the site, Postgres, Stalwart, Headscale (set explicitly)
+#   tier-1  what visitors and mail depend on: auth, the site, Postgres and its operator (it does the failover),
+#           Stalwart, Headscale (set explicitly)
 #   tier-2  everything without a class: Nextcloud and the platform's controllers (the default); also vmsingle and
 #           vlsingle, which their local-path volumes pin to one node
 #   tier-3  the rest of monitoring and logs (set explicitly)

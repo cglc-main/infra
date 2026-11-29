@@ -14,6 +14,11 @@ spec:
       sourceRef: { kind: HelmRepository, name: cnpg }
   install: { remediation: { retries: 3 } }
   upgrade: { remediation: { retries: 3 } }
+  values:
+    # tier-1 like Postgres itself: the operator, not the instances, promotes a replica when the primary's node is lost
+    # (CloudNativePG docs, failover.md). After a node loss tier-2 may not fit the two nodes left; an operator left
+    # Pending means no failover (on 2026-11-27 it stayed Pending mid-switchover and took auth and the site down).
+    priorityClassName: tier-1
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
