@@ -47,3 +47,8 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: HelmRepository
 metadata: { name: nextcloud }
 spec: { interval: 1h, url: https://nextcloud.github.io/helm }
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata: { name: lablabs }
+spec: { interval: 1h, url: https://lablabs.github.io/cloudflare-exporter }

@@ -1,7 +1,7 @@
 # VictoriaMetrics (metrics, 14 days), VictoriaLogs (every pod's logs, 14 days), vmalert with the standard
-# kube-prometheus rules, Alertmanager (Telegram, healthchecks.io), Grafana (grafana.int, sign-in through the SSO).
-# Receivers, chat and secrets: stack.sops.yaml (valuesFrom). Logs for people and for AI agents: logs.int, or the
-# official CLI `vlogscli` against it (docs: services/monitoring.md).
+# kube-prometheus rules and the R2 free-tier rules, Alertmanager (Telegram, healthchecks.io), Grafana (grafana.int,
+# sign-in through the SSO). Receivers, chat and secrets: stack.sops.yaml (valuesFrom). Logs for people and for AI
+# agents: logs.int, or the official CLI `vlogscli` against it (docs: services/monitoring.md).
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -165,6 +165,55 @@ spec:
                 - action: drop
                   source_labels: [__name__]
                   regex: (kubelet|volume_manager|storage_operation|prober|csi|plugin_manager)_.*
+    # Cloudflare R2's free tier (backups, Litestream, OpenTofu's state): 10 GB-month of storage, 1 million Class A and
+    # 10 million Class B operations a month; above it R2 bills, there is no cap. Measured by cloudflare-exporter
+    # (monitoring/cloudflare-exporter); its operation counts are today's totals (UTC), so the operation alerts fire when
+    # a day uses more than a 31st of the month's allowance. Delete operations are free. The scrape and the rules are in
+    # this release, not beside it: their CRDs come with this chart.
+    extraObjects:
+      - apiVersion: operator.victoriametrics.com/v1beta1
+        kind: VMServiceScrape
+        metadata: { name: cloudflare-exporter }
+        spec:
+          selector: { matchLabels: { app.kubernetes.io/name: cloudflare-exporter } }
+          endpoints: [{ port: http, interval: 1m }]
+    additionalVictoriaMetricsMap:
+      r2:
+        groups:
+          - name: r2
+            rules:
+              - alert: R2StorageNearFreeTier
+                expr: max(cloudflare_r2_storage_total_bytes) > 8e9
+                for: 1h
+                labels: { severity: warning }
+                annotations:
+                  summary: R2 holds more than 8 GB; the free tier ends at 10 GB-month.
+                  description: >-
+                    Find the prefix that grew (cloudflare_r2_storage_bytes per bucket; aws s3 ls --recursive
+                    --summarize per prefix) before R2 starts billing $0.015 per GB-month.
+              - alert: R2ClassAOperationsOverFreeTier
+                expr: sum(cloudflare_r2_operation_count{operation=~"(List|Put|Copy|CreateMultipart|CompleteMultipart|UploadPart|LifecycleStorageTierTransition).*"}) > 1e6 / 31
+                labels: { severity: warning }
+                annotations:
+                  summary: R2 Class A operations today exceed a 31st of the monthly free tier (1 million).
+                  description: >-
+                    cloudflare_r2_operation_count by operation shows which call; writes and LIST are Class A
+                    (Litestream's checks, WAL archiving, etcd snapshots).
+              - alert: R2ClassBOperationsOverFreeTier
+                expr: sum(cloudflare_r2_operation_count{operation=~"(Get|Head|UsageSummary).*"}) > 1e7 / 31
+                labels: { severity: warning }
+                annotations:
+                  summary: R2 Class B operations today exceed a 31st of the monthly free tier (10 million).
+                  description: cloudflare_r2_operation_count by operation shows which call; reads are Class B.
+              - alert: R2UsageUnknown
+                expr: absent(cloudflare_r2_storage_total_bytes)
+                for: 1h
+                labels: { severity: warning }
+                annotations:
+                  summary: R2 usage is not measured, so the free-tier alerts cannot fire.
+                  description: >-
+                    Check the logs of deploy/cloudflare-exporter in monitoring (token cglc-r2-metrics, Account
+                    Analytics Read).
     # k3s runs these inside its own process: no separate targets to scrape (their rules are off with them).
     kubeControllerManager: { enabled: false }
     kubeScheduler: { enabled: false }

@@ -1,6 +1,6 @@
-# Continuous replication of Headscale's database to B2 (credentials: Secret headscale-litestream).
-# Defaults (L0 check every 15s, L1 compaction every 30s) issue ~9k LIST calls/day and blow
-# B2's daily Class C transaction cap, after which restore fails until 00:00 UTC.
+# Continuous replication of Headscale's database to R2 (credentials: Secret headscale-litestream).
+# Defaults (L0 check every 15s, L1 compaction every 30s) issue ~9k LIST calls a day; LIST is a Class A operation on
+# R2 (1 million a month free, shared with every other client of the bucket), so the checks run every 5 minutes.
 l0-retention-check-interval: 5m
 levels:
   - interval: 5m
@@ -9,4 +9,4 @@ levels:
 dbs:
   - path: /var/lib/headscale/db.sqlite
     replica:
-      url: s3://cglc-bucket/headscale?endpoint=s3.eu-central-003.backblazeb2.com
+      url: s3://cglc-bucket/headscale?endpoint=e6a72845a55a3840d8b52c2d7fdf3004.r2.cloudflarestorage.com&region=auto
