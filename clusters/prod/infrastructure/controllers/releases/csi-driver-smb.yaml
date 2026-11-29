@@ -16,5 +16,7 @@ spec:
   install: { remediation: { retries: 3 } }
   upgrade: { remediation: { retries: 3 } }
   values:
+    # The chart's default is system-cluster-critical, which kubelet gives no swap (crds/priority-classes.yaml).
+    priorityClassName: tier-0
     controller: { replicas: 1 }
     windows: { enabled: false }

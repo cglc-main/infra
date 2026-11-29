@@ -1,10 +1,20 @@
-# Who keeps running when memory runs short (a node lost): tier-3 is evicted and preempted first, tier-1 last.
+# Who keeps running when memory runs short (a node lost): tier-3 is evicted and preempted first, tier-0 last.
+#   tier-0  the platform every app needs, and per-node agents that cannot move: Traefik, the SMB driver, the
+#           descheduler, node-exporter and vlagent (set explicitly)
 #   tier-1  what visitors and mail depend on: auth, the site, Postgres, Stalwart, Headscale (set explicitly)
 #   tier-2  everything without a class: Nextcloud and the platform's controllers (the default); also vmsingle and
 #           vlsingle, which their local-path volumes pin to one node
-#   tier-3  the rest of monitoring and logs (set explicitly); its per-node agents use system-node-critical, they
-#           cannot move
-# Kubernetes' own system-cluster-critical / system-node-critical stay above all three.
+#   tier-3  the rest of monitoring and logs (set explicitly)
+# Kubernetes' own system-cluster-critical / system-node-critical stay above all four. They are not used for our own
+# components: kubelet's LimitedSwap gives a pod of those classes no swap at all, so all its memory stays in RAM.
+# tier-0 is the highest value a class of our own may have. Flux keeps system-cluster-critical: its controllers are
+# created (initial-release.md) before Flux applies this file.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata: { name: tier-0 }
+value: 1000000000
+description: The platform and per-node agents. Preempts every other tier; may use swap.
+---
 apiVersion: scheduling.k8s.io/v1
 kind: PriorityClass
 metadata: { name: tier-1 }

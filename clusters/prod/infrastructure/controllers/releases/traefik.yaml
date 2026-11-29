@@ -28,7 +28,7 @@ spec:
     updateStrategy:
       type: RollingUpdate
       rollingUpdate: { maxUnavailable: 1, maxSurge: 0 }
-    priorityClassName: system-cluster-critical
+    priorityClassName: tier-0
     ingressClass: { enabled: false }
     api: { dashboard: false }
     providers:

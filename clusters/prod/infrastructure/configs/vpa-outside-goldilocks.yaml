@@ -1,0 +1,40 @@
+# VPAs for workloads in namespaces without Goldilocks: kube-system (k3s manages most of it) and system-upgrade. The
+# same VPA Goldilocks creates elsewhere (components/vpa): it sets requests, the limits stay.
+#   descheduler  kept its chart's requests: 256Mi and 500m for a pod that uses ~31 MiB
+#   kured, system-upgrade-controller  had no requests at all (BestEffort): kubelet's LimitedSwap gives such pods no
+#                swap, and the scheduler did not count them
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: descheduler
+  namespace: kube-system
+spec:
+  targetRef: { apiVersion: apps/v1, kind: Deployment, name: descheduler }
+  updatePolicy: { updateMode: Recreate }
+  resourcePolicy:
+    containerPolicies:
+      - { containerName: "*", controlledValues: RequestsOnly }
+---
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: kured
+  namespace: kube-system
+spec:
+  targetRef: { apiVersion: apps/v1, kind: DaemonSet, name: kured }
+  updatePolicy: { updateMode: Recreate }
+  resourcePolicy:
+    containerPolicies:
+      - { containerName: "*", controlledValues: RequestsOnly }
+---
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: system-upgrade-controller
+  namespace: system-upgrade
+spec:
+  targetRef: { apiVersion: apps/v1, kind: Deployment, name: system-upgrade-controller }
+  updatePolicy: { updateMode: Recreate }
+  resourcePolicy:
+    containerPolicies:
+      - { containerName: "*", controlledValues: RequestsOnly }

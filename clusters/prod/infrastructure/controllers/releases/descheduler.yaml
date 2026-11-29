@@ -16,10 +16,12 @@ spec:
   install: { remediation: { retries: 3 } }
   upgrade: { remediation: { retries: 3 } }
   values:
-    # A Deployment, not the chart's default CronJob: a CronJob pod is system-cluster-critical and needs 256 MiB at every
-    # run, and on full nodes it preempted vmsingle every 10 minutes. A Deployment keeps its room once.
+    # A Deployment, not the chart's default CronJob: a CronJob pod (then system-cluster-critical) needed 256 MiB at
+    # every run, and on full nodes it preempted vmsingle every 10 minutes. A Deployment keeps its room once.
     kind: Deployment
     deschedulingInterval: 10m
+    # The chart's default is system-cluster-critical, which kubelet gives no swap (crds/priority-classes.yaml).
+    priorityClassName: tier-0
     deschedulerPolicy:
       profiles:
         - name: spread
@@ -28,6 +30,9 @@ spec:
               args:
                 evictLocalStoragePods: true
                 nodeFit: true
+                # Never evict the platform: by default only system-cluster-critical and above are kept, and our own
+                # platform pods are tier-0 now.
+                priorityThreshold: { name: tier-0 }
             - name: RemovePodsViolatingTopologySpreadConstraint
               args:
                 constraints: [DoNotSchedule, ScheduleAnyway]
