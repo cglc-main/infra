@@ -39,14 +39,14 @@
    "id": 1,
    "title": "",
    "gridPos": {
-    "h": 3,
+    "h": 4,
     "w": 24,
     "x": 0,
     "y": 0
    },
    "options": {
     "mode": "markdown",
-    "content": "**Two views of the same memory.** *Physical*: what the kernel sees, out of the node's real RAM. *Scheduler*: what is promised: k3s's reserve (kubeReserved + the eviction threshold, `capacity − allocatable`) plus the pods' requests, which VPA sets. The scheduler does not place a pod that does not fit.\n\nOther dashboards show over 100 % because they divide the whole node's usage (k3s included) by *allocatable*, the part left for pods after k3s's reserve. Here everything is out of the physical RAM."
+    "content": "**Two views of the same memory.** *Physical*: what the kernel sees, out of the node's real RAM. *Scheduler*: what is promised: k3s's reserve (kubeReserved + the eviction threshold, `capacity − allocatable`) plus the pods' requests, which VPA sets. The scheduler does not place a pod that does not fit.\n\nOther dashboards show over 100 % because they divide the whole node's usage (k3s included) by *allocatable*, the part left for pods after k3s's reserve. Here everything is out of the physical RAM.\n\n**Swap** is zram: pages nobody touches, compressed, in RAM (half the RAM a node). Requests and *Used* count only what stays in RAM; pods' cold pages in swap come on top. kubelet lets a Burstable pod swap about half its request; `system-*`, BestEffort and Guaranteed pods not at all."
    }
   },
   {
@@ -58,7 +58,7 @@
     "h": 1,
     "w": 24,
     "x": 0,
-    "y": 3
+    "y": 4
    },
    "panels": []
   },
@@ -73,9 +73,9 @@
    },
    "gridPos": {
     "h": 4,
-    "w": 4,
+    "w": 3,
     "x": 0,
-    "y": 4
+    "y": 5
    },
    "targets": [
     {
@@ -135,9 +135,9 @@
    },
    "gridPos": {
     "h": 4,
-    "w": 4,
-    "x": 4,
-    "y": 4
+    "w": 3,
+    "x": 3,
+    "y": 5
    },
    "targets": [
     {
@@ -206,9 +206,9 @@
    },
    "gridPos": {
     "h": 4,
-    "w": 4,
-    "x": 8,
-    "y": 4
+    "w": 3,
+    "x": 6,
+    "y": 5
    },
    "targets": [
     {
@@ -268,9 +268,9 @@
    },
    "gridPos": {
     "h": 4,
-    "w": 4,
-    "x": 12,
-    "y": 4
+    "w": 3,
+    "x": 9,
+    "y": 5
    },
    "targets": [
     {
@@ -330,9 +330,9 @@
    },
    "gridPos": {
     "h": 4,
-    "w": 4,
-    "x": 16,
-    "y": 4
+    "w": 3,
+    "x": 12,
+    "y": 5
    },
    "targets": [
     {
@@ -401,9 +401,9 @@
    },
    "gridPos": {
     "h": 4,
-    "w": 4,
-    "x": 20,
-    "y": 4
+    "w": 3,
+    "x": 15,
+    "y": 5
    },
    "targets": [
     {
@@ -458,6 +458,130 @@
    }
   },
   {
+   "type": "stat",
+   "id": 29,
+   "title": "In swap (zram)",
+   "description": "Pages moved out of RAM into zram, all nodes (zram is half the RAM of each). zram keeps them compressed in RAM, so what they cost is part of Used now. Who is in it: Swap, per node, below.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "VictoriaMetrics"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 3,
+    "x": 18,
+    "y": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "VictoriaMetrics"
+     },
+     "expr": "sum(node_memory_SwapTotal_bytes - node_memory_SwapFree_bytes)",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "none",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "wideLayout": true,
+    "showPercentChange": false
+   }
+  },
+  {
+   "type": "stat",
+   "id": 30,
+   "title": "Swap traffic",
+   "description": "Pages written to and read back from zram, all nodes, 5-minute average. Short bursts are normal; steady traffic means pods keep needing pages they had to give up: the cluster is short of RAM (see Memory pressure).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "VictoriaMetrics"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 3,
+    "x": 21,
+    "y": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "VictoriaMetrics"
+     },
+     "expr": "sum(rate(node_vmstat_pswpin[5m]) + rate(node_vmstat_pswpout[5m])) * 4096",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "Bps",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "none",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "wideLayout": true,
+    "showPercentChange": false
+   }
+  },
+  {
    "type": "row",
    "id": 9,
    "title": "Memory: per node",
@@ -466,7 +590,7 @@
     "h": 1,
     "w": 24,
     "x": 0,
-    "y": 8
+    "y": 9
    },
    "panels": []
   },
@@ -474,7 +598,7 @@
    "type": "barchart",
    "id": 10,
    "title": "Physical: what uses the RAM",
-   "description": "Pods: working set of all containers. k3s: the cgroup k3s.service (k3s and containerd). System: the rest of what is used. Available: what the kernel can still hand out (MemAvailable, includes reclaimable cache). The bar is the node's physical RAM.",
+   "description": "Pods: working set of all containers. k3s: the cgroup k3s.service (k3s and containerd). System: the rest of what is used, zram's compressed pages included. Available: what the kernel can still hand out (MemAvailable, includes reclaimable cache). The bar is the node's physical RAM.",
    "datasource": {
     "type": "prometheus",
     "uid": "VictoriaMetrics"
@@ -483,7 +607,7 @@
     "h": 8,
     "w": 12,
     "x": 0,
-    "y": 9
+    "y": 10
    },
    "targets": [
     {
@@ -678,7 +802,7 @@
     "h": 8,
     "w": 12,
     "x": 12,
-    "y": 9
+    "y": 10
    },
    "targets": [
     {
@@ -836,7 +960,7 @@
    "type": "table",
    "id": 12,
    "title": "Per node, in numbers",
-   "description": "The bars above as numbers. Left half: physical use (sums to Physical RAM). Right half: the scheduler's view (k3s reserve + Allocatable = Physical RAM). Free for new pods below zero: a pod carries a resize kubelet refused.",
+   "description": "The bars above as numbers. Left half: physical use (sums to Physical RAM). Right half: the scheduler's view (k3s reserve + Allocatable = Physical RAM). Free for new pods below zero: a pod carries a resize kubelet refused. Last two: zram, in use and its size (outside both views: it is extra, compressed in RAM).",
    "datasource": {
     "type": "prometheus",
     "uid": "VictoriaMetrics"
@@ -845,7 +969,7 @@
     "h": 5,
     "w": 24,
     "x": 0,
-    "y": 17
+    "y": 18
    },
    "targets": [
     {
@@ -946,6 +1070,28 @@
      "instant": true,
      "range": false,
      "format": "table"
+    },
+    {
+     "refId": "J",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "VictoriaMetrics"
+     },
+     "expr": "sum by (node) (label_replace(node_memory_SwapTotal_bytes - node_memory_SwapFree_bytes, \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\") * on (internal_ip) group_left (node) max by (internal_ip, node) (kube_node_info))",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "K",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "VictoriaMetrics"
+     },
+     "expr": "sum by (node) (label_replace(node_memory_SwapTotal_bytes, \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\") * on (internal_ip) group_left (node) max by (internal_ip, node) (kube_node_info))",
+     "instant": true,
+     "range": false,
+     "format": "table"
     }
    ],
    "transformations": [
@@ -968,7 +1114,9 @@
        "Value #F": "k3s reserve",
        "Value #G": "Pods' requests (VPA)",
        "Value #H": "Allocatable",
-       "Value #I": "Free for new pods"
+       "Value #I": "Free for new pods",
+       "Value #J": "In swap",
+       "Value #K": "Swap size"
       }
      }
     }
@@ -1088,6 +1236,30 @@
         "value": "bytes"
        }
       ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "In swap"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "bytes"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Swap size"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "bytes"
+       }
+      ]
      }
     ]
    },
@@ -1096,6 +1268,272 @@
     "cellHeight": "sm",
     "footer": {
      "show": false
+    }
+   }
+  },
+  {
+   "type": "barchart",
+   "id": 31,
+   "title": "Swap: who is in it",
+   "description": "Pods: their containers' pages in zram (only Burstable pods below system-* may swap). k3s: the cgroup k3s.service. Other: the rest of the system. Free: zram still unused. The bar is the node's zram size (half its RAM); the compressed pages it holds count as System in the physical view.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "VictoriaMetrics"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 23
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "VictoriaMetrics"
+     },
+     "expr": "sum by (node) (container_memory_swap{container!=\"\",pod!=\"\"})",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "VictoriaMetrics"
+     },
+     "expr": "max by (node) (container_memory_swap{job=\"kubelet\",systemd_service=\"k3s\"})",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "VictoriaMetrics"
+     },
+     "expr": "clamp_min(sum by (node) (label_replace(node_memory_SwapTotal_bytes - node_memory_SwapFree_bytes, \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\") * on (internal_ip) group_left (node) max by (internal_ip, node) (kube_node_info)) - sum by (node) (container_memory_swap{container!=\"\",pod!=\"\"}) - max by (node) (container_memory_swap{job=\"kubelet\",systemd_service=\"k3s\"}), 0)",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "D",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "VictoriaMetrics"
+     },
+     "expr": "sum by (node) (label_replace(node_memory_SwapFree_bytes, \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\") * on (internal_ip) group_left (node) max by (internal_ip, node) (kube_node_info))",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "renameByName": {
+       "Value #A": "Pods",
+       "Value #B": "k3s",
+       "Value #C": "Other",
+       "Value #D": "Free"
+      },
+      "indexByName": {
+       "node": 0,
+       "Value #A": 1,
+       "Value #B": 2,
+       "Value #C": 3,
+       "Value #D": 4
+      }
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "node"
+       }
+      ]
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "fillOpacity": 85,
+      "lineWidth": 0,
+      "gradientMode": "none"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Pods"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "k3s"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Other"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "orange"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Free"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "orientation": "horizontal",
+    "stacking": "normal",
+    "xField": "node",
+    "showValue": "never",
+    "barWidth": 0.7,
+    "groupWidth": 0.7,
+    "xTickLabelRotation": 0,
+    "xTickLabelSpacing": 0,
+    "fullHighlight": false,
+    "barRadius": 0,
+    "legend": {
+     "showLegend": true,
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "id": 32,
+   "title": "Swap in and out",
+   "description": "Read back from zram (in, above zero) and written to it (out, below). A burst after pods start is normal; steady swap-in means the node is short of RAM (see Memory pressure).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "VictoriaMetrics"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 23
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "VictoriaMetrics"
+     },
+     "expr": "sum by (node) (label_replace(rate(node_vmstat_pswpin[5m]), \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\") * on (internal_ip) group_left (node) max by (internal_ip, node) (kube_node_info)) * 4096",
+     "legendFormat": "in {{node}}"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "VictoriaMetrics"
+     },
+     "expr": "-sum by (node) (label_replace(rate(node_vmstat_pswpout[5m]), \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\") * on (internal_ip) group_left (node) max by (internal_ip, node) (kube_node_info)) * 4096",
+     "legendFormat": "out {{node}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "Bps",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 5,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "showLegend": true,
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
     }
    }
   },
@@ -1112,7 +1550,7 @@
     "h": 8,
     "w": 12,
     "x": 0,
-    "y": 22
+    "y": 31
    },
    "targets": [
     {
@@ -1192,7 +1630,7 @@
     "h": 8,
     "w": 12,
     "x": 12,
-    "y": 22
+    "y": 31
    },
    "targets": [
     {
@@ -1263,7 +1701,7 @@
    "type": "timeseries",
    "id": 15,
    "title": "Swap used (zram)",
-   "description": "Compressed swap in RAM. Burstable pods may swap; growth means the node is short of memory.",
+   "description": "Pages in zram against its size (dashed: half the node's RAM). Burstable pods may swap, about half their request each; growth means the node is short of memory.",
    "datasource": {
     "type": "prometheus",
     "uid": "VictoriaMetrics"
@@ -1272,7 +1710,7 @@
     "h": 7,
     "w": 8,
     "x": 0,
-    "y": 30
+    "y": 39
    },
    "targets": [
     {
@@ -1283,6 +1721,15 @@
      },
      "expr": "sum by (node) (label_replace(node_memory_SwapTotal_bytes - node_memory_SwapFree_bytes, \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\") * on (internal_ip) group_left (node) max by (internal_ip, node) (kube_node_info))",
      "legendFormat": "{{node}}"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "VictoriaMetrics"
+     },
+     "expr": "sum by (node) (label_replace(node_memory_SwapTotal_bytes, \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\") * on (internal_ip) group_left (node) max by (internal_ip, node) (kube_node_info))",
+     "legendFormat": "size {{node}}"
     }
    ],
    "fieldConfig": {
@@ -1304,7 +1751,26 @@
       "spanNulls": true
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "size.*"
+      },
+      "properties": [
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          10,
+          10
+         ]
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -1335,7 +1801,7 @@
     "h": 7,
     "w": 8,
     "x": 8,
-    "y": 30
+    "y": 39
    },
    "targets": [
     {
@@ -1398,7 +1864,7 @@
     "h": 7,
     "w": 8,
     "x": 16,
-    "y": 30
+    "y": 39
    },
    "targets": [
     {
@@ -1480,7 +1946,7 @@
    "type": "table",
    "id": 18,
    "title": "Pods: memory requested and used",
-   "description": "Requests are VPA's (Goldilocks shows its recommendations). Used: working set now. Far below 100 %: the request holds room the pod does not use; far above: the pod lives on other pods' room.",
+   "description": "Requests are VPA's (Goldilocks shows its recommendations). Used: working set now. Far below 100 %: the request holds room the pod does not use; far above: the pod lives on other pods' room. In swap: its pages in zram, not counted in Used. Swap allowed: kubelet's LimitedSwap limit, request / RAM × swap; 0 for system-*, BestEffort and Guaranteed pods.",
    "datasource": {
     "type": "prometheus",
     "uid": "VictoriaMetrics"
@@ -1489,7 +1955,7 @@
     "h": 10,
     "w": 24,
     "x": 0,
-    "y": 37
+    "y": 46
    },
    "targets": [
     {
@@ -1535,6 +2001,28 @@
      "instant": true,
      "range": false,
      "format": "table"
+    },
+    {
+     "refId": "E",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "VictoriaMetrics"
+     },
+     "expr": "sum by (namespace, pod, node) (container_memory_swap{container!=\"\",pod!=\"\"})",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "F",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "VictoriaMetrics"
+     },
+     "expr": "sum by (namespace, pod, node) (container_spec_memory_swap_limit_bytes{container!=\"\",pod!=\"\"})",
+     "instant": true,
+     "range": false,
+     "format": "table"
     }
    ],
    "transformations": [
@@ -1552,7 +2040,9 @@
        "Value #A": "Requested",
        "Value #B": "Used",
        "Value #C": "Used / requested",
-       "Value #D": "Limit"
+       "Value #D": "Limit",
+       "Value #E": "In swap",
+       "Value #F": "Swap allowed"
       }
      }
     }
@@ -1660,6 +2150,30 @@
         }
        }
       ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "In swap"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "bytes"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Swap allowed"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "bytes"
+       }
+      ]
      }
     ]
    },
@@ -1686,7 +2200,7 @@
     "h": 1,
     "w": 24,
     "x": 0,
-    "y": 47
+    "y": 56
    },
    "panels": []
   },
@@ -1703,7 +2217,7 @@
     "h": 7,
     "w": 12,
     "x": 0,
-    "y": 48
+    "y": 57
    },
    "targets": [
     {
@@ -1898,7 +2412,7 @@
     "h": 7,
     "w": 12,
     "x": 12,
-    "y": 48
+    "y": 57
    },
    "targets": [
     {
@@ -1962,7 +2476,7 @@
     "h": 7,
     "w": 12,
     "x": 0,
-    "y": 55
+    "y": 64
    },
    "targets": [
     {
@@ -2042,7 +2556,7 @@
     "h": 7,
     "w": 12,
     "x": 12,
-    "y": 55
+    "y": 64
    },
    "targets": [
     {
@@ -2106,7 +2620,7 @@
     "h": 8,
     "w": 24,
     "x": 0,
-    "y": 62
+    "y": 71
    },
    "targets": [
     {
@@ -2207,7 +2721,7 @@
     "h": 1,
     "w": 24,
     "x": 0,
-    "y": 70
+    "y": 79
    },
    "panels": []
   },
@@ -2224,7 +2738,7 @@
     "h": 6,
     "w": 8,
     "x": 0,
-    "y": 71
+    "y": 80
    },
    "targets": [
     {
@@ -2296,7 +2810,7 @@
     "h": 6,
     "w": 8,
     "x": 8,
-    "y": 71
+    "y": 80
    },
    "targets": [
     {
@@ -2368,7 +2882,7 @@
     "h": 6,
     "w": 8,
     "x": 16,
-    "y": 71
+    "y": 80
    },
    "targets": [
     {
