@@ -214,8 +214,8 @@ spec:
                 annotations:
                   summary: R2 usage is not measured, so the free-tier alerts cannot fire.
                   description: >-
-                    Check the logs of deploy/cloudflare-exporter in monitoring (token cglc-r2-metrics, Account
-                    Analytics Read).
+                    Check the logs of deploy/cloudflare-exporter in monitoring (user token cglc-r2-metrics: Account
+                    Analytics Read, Account Settings Read).
               - alert: R2GuardNotRunning
                 expr: >-
                   sum(increase(cloudflare_worker_requests_count{script_name="cglc-r2-guard"}[30m])) < 1
