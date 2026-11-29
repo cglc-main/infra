@@ -75,13 +75,20 @@ spec:
         userKey: admin-user
         passwordKey: admin-password
       envFromSecret: grafana-oidc
-      # The datasources are read once, by an init container, instead of a sidecar that watches them all the time: an
-      # init container's request does not add to the pod's, so the pod needs ~96 MiB less room (VPA's recommendation
-      # for that sidecar). LIST reads and exits; no reload, Grafana starts after it. A changed datasource needs a
-      # restart of Grafana. Dashboards keep their watching sidecar.
+      # Datasources and dashboards are read once, by init containers, instead of sidecars that watch them all the time:
+      # an init container's request does not add to the pod's, so the pod needs ~96 MiB less room per sidecar (VPA's
+      # recommendation for each). LIST reads and exits; no reload, Grafana starts after them. A changed datasource or
+      # dashboard needs a restart of Grafana.
+      # Grafana is tier-3: when a recreated pod of a higher tier needs room, Grafana is preempted, and it can come back
+      # only on a node with its whole request free. With the dashboards sidecar it needed 481 MiB while the most any node
+      # had free was 423 (2026-11-29); without it ~386.
       sidecar:
         datasources:
           initDatasources: true
+          watchMethod: LIST
+          skipReload: true
+        dashboards:
+          initDashboards: true
           watchMethod: LIST
           skipReload: true
       grafana.ini:
