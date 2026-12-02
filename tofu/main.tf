@@ -7,7 +7,7 @@
 terraform {
   required_version = ">= 1.10"
   required_providers {
-    hcloud     = { source = "hetznercloud/hcloud", version = "1.70.2" }
+    hcloud     = { source = "hetznercloud/hcloud", version = "1.71.0" }
     cloudflare = { source = "cloudflare/cloudflare", version = "5.29.0" }
   }
 
