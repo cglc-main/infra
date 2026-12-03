@@ -27,7 +27,7 @@ spec:
             seccompProfile: { type: RuntimeDefault }
           initContainers:
             - name: token
-              image: ghcr.io/mshekow/github-app-installation-token:latest@sha256:643cc630e428777892375a0231db2e7919f729a510e3818417b1b3a85dc97ae6
+              image: ghcr.io/mshekow/github-app-installation-token:latest@sha256:0899c71cf2cace3d033c0fe8a9a57b012d8b0c55ec653b81eb6c736b66d65fd1
               command: ["/bin/sh", "-c", 'node /app/index.js "$APP_ID" "$INSTALLATION_ID" /key/private-key > /token/token']
               env:
                 - name: APP_ID
