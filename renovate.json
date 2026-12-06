@@ -6,6 +6,18 @@
   "description": "Org policy: cglc-main/.github renovate/default.json. `validate` gates every merge.",
   "packageRules": [
     {
+      "description": "Majors of what runs in the cluster wait for a person: validate only builds the manifests, and nothing smoke-tests or reverts a chart, CRD, image or k3s. Our apps' releases in pins.env are the exception below; Actions and OpenTofu providers merge themselves (an apply still waits for approval).",
+      "matchManagers": [
+        "flux",
+        "kubernetes",
+        "custom.regex"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    },
+    {
       "description": "Flux reads a chart repository's index every hour (repositories.yaml): a chart younger than that may be missing from it, and the HelmRelease stalls until the next read. Two hours clears the interval and its jitter.",
       "matchDatasources": [
         "helm"
