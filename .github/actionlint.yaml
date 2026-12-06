@@ -1,0 +1,5 @@
+# actionlint ships a fixed list of GitHub-hosted runner labels; v1.7.12 (the latest) predates ubuntu-26.04,
+# which is GA and what ubuntu-latest points to. Drop the entry once an actionlint release knows the label.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
