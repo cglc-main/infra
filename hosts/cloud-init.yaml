@@ -98,16 +98,15 @@ write_files:
         -d '{"server": ${server_id}}' \
         https://api.hetzner.cloud/v1/floating_ips/${floating_id}/actions/assign
 
-  # k3s: a server node (control plane and etcd on all three) that also runs workloads.
+%{ if is_server ~}
+  # k3s server: control plane and embedded etcd (one member), and workloads like the agents. Agents join with
+  # agent-token, which cannot join a server.
   - path: /etc/rancher/k3s/config.yaml
     permissions: "0600"
     content: |
       token: "${k3s_token}"
-%{ if first ~}
+      agent-token: "${k3s_agent_token}"
       cluster-init: true
-%{ else ~}
-      server: https://${first_ip}:6443
-%{ endif ~}
       node-ip: ${private_ip}
       advertise-address: ${private_ip}
       tls-san: [${private_ip}, ${tailnet_ip}, ${name}.bulbashenko.com]
@@ -116,21 +115,13 @@ write_files:
       # version pinned in infra (crds/gateway-api.yaml), so k3s must not manage them too.
       disable: [traefik, servicelb, gateway-api-crd]
       secrets-encryption: true
-      # Pods on a lost node move after 30 s instead of 5 minutes.
+      # Pods on a lost agent move after 30 s instead of 5 minutes.
       kube-apiserver-arg:
         - default-not-ready-toleration-seconds=30
         - default-unreachable-toleration-seconds=30
       kubelet-arg:
         - config=/etc/rancher/k3s/kubelet.yaml
-
-  # k3s is one Go process (apiserver, etcd, controllers, kubelet). With Go's default GOGC=100 its heap grows to twice
-  # the live heap before each collection: live ~470-530 MiB, next GC at 930-1056 MiB (go_memstats, 2026-11-28).
-  # GOGC=50 collects at 1.5x the live heap instead, for more frequent GC (CPU was 17-38 % of the node). k3s's unit
-  # reads /etc/default/k3s; the installer rewrites k3s.service.env, not this file.
-  - path: /etc/default/k3s
-    content: |
-      GOGC=50
-      # etcd snapshots to Cloudflare R2, every 6 hours, kept 2 days.
+      # etcd snapshots to Cloudflare R2, every 6 hours, kept 2 days (docs operations/restore.md).
       etcd-snapshot-schedule-cron: "0 */6 * * *"
       etcd-snapshot-retention: 8
       etcd-s3: true
@@ -141,19 +132,43 @@ write_files:
       etcd-s3-access-key: "${etcd_s3_key}"
       etcd-s3-secret-key: "${etcd_s3_secret}"
 
+  # The server is one Go process (apiserver, etcd, controllers, kubelet). With Go's default GOGC=100 its heap grows
+  # to twice the live heap before each collection: live ~470-530 MiB, next GC at 930-1056 MiB (go_memstats,
+  # 2026-11-28). GOGC=50 collects at 1.5x the live heap instead, for more frequent GC. k3s's unit reads
+  # /etc/default/k3s, an environment file (KEY=value only); the installer rewrites k3s.service.env, not this file.
+  - path: /etc/default/k3s
+    content: |
+      GOGC=50
+%{ else ~}
+  # k3s agent: kubelet, containerd and Flannel; it runs workloads and reaches the API on the server.
+  - path: /etc/rancher/k3s/config.yaml
+    permissions: "0600"
+    content: |
+      token: "${k3s_agent_token}"
+      server: https://${server_ip}:6443
+      node-ip: ${private_ip}
+      kubelet-arg:
+        - config=/etc/rancher/k3s/kubelet.yaml
+%{ endif ~}
+
   # The node protects itself: memory for the system and k3s is reserved, and kubelet evicts pods before the kernel's
-  # OOM killer would reach k3s or etcd. Swap: zram, for Burstable pods. The reserve is measured, not a formula: every
-  # node is a k3s server with etcd (GKE's formula assumes the control plane lives elsewhere). k3s used 1.43-1.55 GB
-  # anon + 0.08-0.16 GB kernel (cgroup k3s.service, 2026-11-27), other system services ~0.1 GB; k3s's own resource
-  # profiling gives 1606 MB for a server with embedded etcd. Check it again after a k3s minor upgrade (docs:
+  # OOM killer would reach k3s. Swap: zram, for Burstable pods. The reserve is what k3s uses (cgroup k3s.service or
+  # k3s-agent.service, Resources dashboard), not a formula; check it again after a k3s minor upgrade (docs:
   # architecture.md, "Memory").
+%{ if is_server ~}
+  # Server with embedded etcd: k3s used 1.43-1.55 GB anon + 0.08-0.16 GB kernel (2026-11-27, three servers), other
+  # system services ~0.1 GB; k3s's own resource profiling gives 1606 MB for a server with embedded etcd.
+%{ else ~}
+  # Agent: k3s's resource profiling gives 275 MB for an agent (docs.k3s.io reference/resource-profiling); replaced by
+  # the measured peak of k3s-agent.service once the agents have run a week.
+%{ endif ~}
   - path: /etc/rancher/k3s/kubelet.yaml
     content: |
       apiVersion: kubelet.config.k8s.io/v1beta1
       kind: KubeletConfiguration
       kubeReserved:
         cpu: 100m
-        memory: 1750Mi
+        memory: ${is_server ? "1750Mi" : "275M"}
       evictionHard:
         memory.available: 100Mi
         nodefs.available: 10%
@@ -172,6 +187,6 @@ runcmd:
   - sed -i "s/PRIVATE_IFACE/$(ip -o -4 addr show | awk '/ ${replace(private_ip, ".", "\\.")}\//{print $2}')/" /etc/keepalived/keepalived.conf
   - systemctl enable --now keepalived
   # k3s by its official installer, at the version system-upgrade-controller takes over from.
-  - curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="${k3s_version}" sh -s - server
+  - curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="${k3s_version}" sh -s - ${is_server ? "server" : "agent"}
   # Tailscale by its official installer; the node joins the mesh once Headscale runs (docs initial-release.md).
   - curl -fsSL https://tailscale.com/install.sh | sh

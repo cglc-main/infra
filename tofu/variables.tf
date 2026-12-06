@@ -22,7 +22,7 @@ variable "keepalived_hcloud_token" {
 }
 
 variable "k3s_token" {
-  description = "Shared secret of the k3s servers"
+  description = "The k3s server token (servers join with it); the agents' token is derived from it (nodes.tf)"
   type        = string
   sensitive   = true
 }
