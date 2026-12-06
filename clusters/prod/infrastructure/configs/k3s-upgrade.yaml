@@ -1,5 +1,7 @@
 # k3s upgrades: system-upgrade-controller (crds/system-upgrade-controller.yaml) moves every node to this version, one
-# node at a time, draining it first. Renovate proposes new versions; patch releases merge on their own.
+# node at a time, draining it first: the server (Plan k3s), then the agents (Plan k3s-agent). While k3s restarts on
+# the server, the API is down; pods on the agents keep running. Renovate proposes new versions; patch releases merge
+# on their own.
 apiVersion: upgrade.cattle.io/v1
 kind: Plan
 metadata:
@@ -21,5 +23,33 @@ spec:
       - { key: node-role.kubernetes.io/control-plane, operator: Exists }
   tolerations:
     - { operator: Exists }
+  upgrade:
+    image: rancher/k3s-upgrade
+---
+# Agents follow once the server is done: the prepare step (built into rancher/k3s-upgrade) waits for the Plan k3s.
+apiVersion: upgrade.cattle.io/v1
+kind: Plan
+metadata:
+  name: k3s-agent
+  namespace: system-upgrade
+spec:
+  # renovate: datasource=github-releases depName=k3s-io/k3s
+  version: v1.37.2+k3s1
+  concurrency: 1
+  cordon: true
+  drain:
+    force: true
+    skipWaitForDeleteTimeout: 60
+    deleteEmptydirData: true
+    ignoreDaemonSets: true
+  serviceAccountName: system-upgrade
+  nodeSelector:
+    matchExpressions:
+      - { key: node-role.kubernetes.io/control-plane, operator: DoesNotExist }
+  tolerations:
+    - { operator: Exists }
+  prepare:
+    image: rancher/k3s-upgrade
+    args: [prepare, k3s]
   upgrade:
     image: rancher/k3s-upgrade

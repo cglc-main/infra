@@ -39,10 +39,19 @@ spec:
   storage:
     storageClass: local-path
     size: 10Gi
+  # Instances prefer the agents: without the server (cglc-1) there is no API and so no failover, but a primary on an
+  # agent keeps serving. Preferred, not required: after an agent is lost, the replica may be recreated on the server.
+  # Only placement at creation: an instance stays on its node (local-path), so moving one is `kubectl cnpg destroy`.
   affinity:
     enablePodAntiAffinity: true
     podAntiAffinityType: required
     topologyKey: kubernetes.io/hostname
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - { key: node-role.kubernetes.io/control-plane, operator: DoesNotExist }
   postgresql:
     synchronous:
       method: any

@@ -66,7 +66,7 @@
    "type": "stat",
    "id": 3,
    "title": "Physical RAM",
-   "description": "RAM the three nodes' kernels see (a CX23's 4 GB minus what the kernel keeps for itself).",
+   "description": "RAM the nodes' kernels see (a CX23's 4 GB minus what the kernel keeps for itself).",
    "datasource": {
     "type": "prometheus",
     "uid": "VictoriaMetrics"
@@ -199,7 +199,7 @@
    "type": "stat",
    "id": 5,
    "title": "k3s uses",
-   "description": "Working set of the cgroup k3s.service on all three nodes: k3s (apiserver, etcd, controllers, kubelet) and containerd. kubeReserved is sized by the same number.",
+   "description": "Working set of k3s's cgroup on all nodes: k3s.service on the server (apiserver, etcd, controllers, kubelet), k3s-agent.service on the agents (kubelet), each with containerd. kubeReserved is sized by the same number.",
    "datasource": {
     "type": "prometheus",
     "uid": "VictoriaMetrics"
@@ -598,7 +598,7 @@
    "type": "barchart",
    "id": 10,
    "title": "Physical: what uses the RAM",
-   "description": "Pods: working set of all containers. k3s: the cgroup k3s.service (k3s and containerd). System: the rest of what is used, zram's compressed pages included. Available: what the kernel can still hand out (MemAvailable, includes reclaimable cache). The bar is the node's physical RAM.",
+   "description": "Pods: working set of all containers. k3s: k3s's cgroup (k3s.service on the server, k3s-agent.service on the agents; with containerd). System: the rest of what is used, zram's compressed pages included. Available: what the kernel can still hand out (MemAvailable, includes reclaimable cache). The bar is the node's physical RAM.",
    "datasource": {
     "type": "prometheus",
     "uid": "VictoriaMetrics"
@@ -1275,7 +1275,7 @@
    "type": "barchart",
    "id": 31,
    "title": "Swap: who is in it",
-   "description": "Pods: their containers' pages in zram (only Burstable pods below system-* may swap). k3s: the cgroup k3s.service. Other: the rest of the system. Free: zram still unused. The bar is the node's zram size (half its RAM); the compressed pages it holds count as System in the physical view.",
+   "description": "Pods: their containers' pages in zram (only Burstable pods below system-* may swap). k3s: k3s's cgroup (k3s.service or k3s-agent.service). Other: the rest of the system. Free: zram still unused. The bar is the node's zram size (half its RAM); the compressed pages it holds count as System in the physical view.",
    "datasource": {
     "type": "prometheus",
     "uid": "VictoriaMetrics"
@@ -1855,7 +1855,7 @@
    "type": "timeseries",
    "id": 17,
    "title": "k3s memory",
-   "description": "The cgroup k3s.service (k3s and containerd) against its reserve (dashed: kubeReserved + eviction threshold). Above the reserve, k3s eats into the pods' room.",
+   "description": "k3s's cgroup (k3s.service on the server, k3s-agent.service on the agents; with containerd) against its reserve (dashed: kubeReserved + eviction threshold). Above the reserve, k3s eats into the pods' room.",
    "datasource": {
     "type": "prometheus",
     "uid": "VictoriaMetrics"
