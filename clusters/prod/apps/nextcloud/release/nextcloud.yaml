@@ -45,7 +45,7 @@ spec:
   values:
     image:
       # renovate: datasource=docker depName=nextcloud
-      tag: 35.0.3-apache
+      tag: 35.0.4-apache
     priorityClassName: tier-2
     persistence: { enabled: false }
     nextcloud:
@@ -172,7 +172,7 @@ spec:
       # than install a second instance over them.
       extraInitContainers:
         - name: prepare
-          image: docker.io/library/nextcloud:35.0.3-apache@sha256:8b59ac6b521409e84ae084429f1cc9e4b381aa39d836ac38f7a03e9fb913fd9f
+          image: docker.io/library/nextcloud:35.0.4-apache@sha256:44580008a8e335bcaff0d0c4342e011389576b84c8593d01c1f335c158520447
           command:
             - sh
             - -c
