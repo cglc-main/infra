@@ -8,3 +8,4 @@ resources:
   - postgres
   - k3s-upgrade.yaml
   - vpa-outside-goldilocks.yaml
+  - rbac
