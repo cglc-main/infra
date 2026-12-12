@@ -65,6 +65,11 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: r2
+        # One archive folder per Postgres major. pg_upgrade (CloudNativePG's major upgrade) makes a new system with
+        # timeline 1, and the plugin does not separate archives on its own: in one folder the old system's timeline
+        # history makes replicas look diverged. Change this together with imageName in the same PR (pg-<major>);
+        # the old folder stays for restores from before the upgrade.
+        serverName: pg-19
   managed:
     roles:
       - { name: kratos, login: true, ensure: present, passwordSecret: { name: pg-role-kratos } }
