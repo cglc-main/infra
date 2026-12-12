@@ -64,7 +64,10 @@
       "matchUpdateTypes": [
         "major"
       ],
-      "automerge": false
+      "automerge": false,
+      "prBodyNotes": [
+        "**Before merging:** in this PR set `serverName` in `clusters/prod/infrastructure/configs/postgres/cluster.yaml` to `pg-{{{newMajor}}}`. pg_upgrade starts a new system on timeline 1; in the old archive folder its replicas look diverged and CloudNativePG keeps failing over. Docs: cglc-main/docs operations/restore.md."
+      ]
     },
     {
       "description": "The k3s upgrade image follows the Plan's version, not a tag of its own.",
