@@ -17,6 +17,8 @@ concurrency:
 jobs:
   revert:
     runs-on: ubuntu-26.04
+    # BOT_PRIVATE_KEY is a secret of this environment, which only main may use.
+    environment: bot
     steps:
       - name: Which app and version
         id: event

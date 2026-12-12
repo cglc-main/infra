@@ -1,6 +1,7 @@
-# OpenTofu: a pull request that touches tofu/ or hosts/ gets the plan as a comment; after the merge, the apply waits for
-# a person's approval (GitHub Environment `production`). It can also be started by hand (Actions → tofu → Run workflow),
-# with the same approval. Docs: delivery.md.
+# OpenTofu: a pull request that touches tofu/ or hosts/ gets the plan as a comment once a person approves the run
+# (GitHub Environment `plan`); after the merge, the apply waits for a person's approval (GitHub Environment
+# `production`). It can also be started by hand (Actions → tofu → Run workflow), with the same approval. The tofu
+# secrets live only in those two environments, so no job runs with them before a person lets it. Docs: delivery.md.
 name: tofu
 
 on:
@@ -15,28 +16,27 @@ permissions:
   contents: read
   pull-requests: write
 
-concurrency:
-  group: tofu
-  cancel-in-progress: false
-
 env:
   TF_IN_AUTOMATION: "1"
-  TF_VAR_hcloud_token: ${{ secrets.HCLOUD_TOKEN }}
-  TF_VAR_cloudflare_token: ${{ secrets.CLOUDFLARE_TOKEN }}
-  TF_VAR_state_passphrase: ${{ secrets.TOFU_STATE_PASSPHRASE }}
-  TF_VAR_keepalived_hcloud_token: ${{ secrets.KEEPALIVED_HCLOUD_TOKEN }}
-  TF_VAR_k3s_token: ${{ secrets.K3S_TOKEN }}
-  TF_VAR_etcd_s3_access_key: ${{ secrets.R2_ACCESS_KEY_ID }}
-  TF_VAR_etcd_s3_secret_key: ${{ secrets.R2_SECRET_ACCESS_KEY }}
   TF_VAR_admin_ipv4: ${{ vars.ADMIN_IPV4 }}
   TF_VAR_ssh_from_mesh_only: ${{ vars.SSH_FROM_MESH_ONLY || 'false' }}
-  AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-  AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
 
 jobs:
   plan:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-26.04
+    # The secrets below are environment secrets: the job starts only after a person approves it for this PR.
+    environment: plan
+    env:
+      TF_VAR_hcloud_token: ${{ secrets.HCLOUD_TOKEN }}
+      TF_VAR_cloudflare_token: ${{ secrets.CLOUDFLARE_TOKEN }}
+      TF_VAR_state_passphrase: ${{ secrets.TOFU_STATE_PASSPHRASE }}
+      TF_VAR_keepalived_hcloud_token: ${{ secrets.KEEPALIVED_HCLOUD_TOKEN }}
+      TF_VAR_k3s_token: ${{ secrets.K3S_TOKEN }}
+      TF_VAR_etcd_s3_access_key: ${{ secrets.R2_ACCESS_KEY_ID }}
+      TF_VAR_etcd_s3_secret_key: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2
@@ -64,6 +64,21 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-26.04
     environment: production
+    # One apply at a time; plans run with -lock=false and stay out of the queue, so a plan waiting for its approval
+    # does not hold an apply back.
+    concurrency:
+      group: tofu
+      cancel-in-progress: false
+    env:
+      TF_VAR_hcloud_token: ${{ secrets.HCLOUD_TOKEN }}
+      TF_VAR_cloudflare_token: ${{ secrets.CLOUDFLARE_TOKEN }}
+      TF_VAR_state_passphrase: ${{ secrets.TOFU_STATE_PASSPHRASE }}
+      TF_VAR_keepalived_hcloud_token: ${{ secrets.KEEPALIVED_HCLOUD_TOKEN }}
+      TF_VAR_k3s_token: ${{ secrets.K3S_TOKEN }}
+      TF_VAR_etcd_s3_access_key: ${{ secrets.R2_ACCESS_KEY_ID }}
+      TF_VAR_etcd_s3_secret_key: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2
