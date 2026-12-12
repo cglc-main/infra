@@ -81,7 +81,7 @@ jobs:
           git revert --no-edit "$commit"
           git push origin "$branch"
           # Flux's message as plain text in a code block: one line, no backticks, at most 1000 characters.
-          message=$(printf '%s' "$MESSAGE" | tr -d '`\r' | tr '\n' ' ' | cut -c1-1000)
-          body=$(printf 'Flux reported:\n\n```\n%s\n```\n' "$message")
+          message=$(printf '%s' "$MESSAGE" | tr -d '\140\r' | tr '\n' ' ' | cut -c1-1000)
+          body=$(printf 'Flux reported:\n\n\140\140\140\n%s\n\140\140\140\n' "$message")
           gh pr create --title "revert: ${APP} ${VERSION} failed its deploy" --body "$body" --label revert
           gh pr merge --auto --squash "$branch"
