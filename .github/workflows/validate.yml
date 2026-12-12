@@ -1,5 +1,6 @@
 # Required check of every pull request (Renovate's included, which then merge themselves): everything Flux and
-# OpenTofu would apply must build and validate. Docs: delivery.md.
+# OpenTofu would apply must build and validate, and our apps' images must be attested releases from main. Docs:
+# delivery.md.
 name: validate
 
 on:
@@ -37,6 +38,12 @@ jobs:
               -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
             echo "::endgroup::"
           done
+      # Production runs only images a release from main produced. This check is what holds back Renovate's
+      # automerge of an app's version (pins.env) otherwise.
+      - name: Our apps' images are attested releases from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/verify-releases.sh
       - name: Secrets are committed encrypted only
         run: |
           set -euo pipefail

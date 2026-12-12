@@ -7,8 +7,8 @@ resources:
   - flux-system
   - layers.yaml
 configMapGenerator:
-  # The released version of each app, one line each. Renovate bumps them (renovate.json), Flux substitutes them
-  # into releases/ (postBuild.substituteFrom), and revert-pin reverts them when a deploy fails.
+  # The released version of each app and the digests of its images. Renovate bumps them (renovate.json), Flux
+  # substitutes them into releases/ (postBuild.substituteFrom), and revert-pin reverts them when a deploy fails.
   - name: pins
     namespace: flux-system
     envs: [pins.env]
