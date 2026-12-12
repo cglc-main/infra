@@ -12,9 +12,9 @@ on:
     paths: [tofu/**, hosts/**]
   workflow_dispatch:
 
+# Each job asks for what it needs on top of this.
 permissions:
   contents: read
-  pull-requests: write
 
 env:
   TF_IN_AUTOMATION: "1"
@@ -27,6 +27,10 @@ jobs:
     runs-on: ubuntu-26.04
     # The secrets below are environment secrets: the job starts only after a person approves it for this PR.
     environment: plan
+    permissions:
+      contents: read
+      # The plan goes to the pull request as a comment.
+      pull-requests: write
     env:
       TF_VAR_hcloud_token: ${{ secrets.HCLOUD_TOKEN }}
       TF_VAR_cloudflare_token: ${{ secrets.CLOUDFLARE_TOKEN }}
@@ -39,6 +43,8 @@ jobs:
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2
         with:
           tofu_wrapper: false
@@ -51,6 +57,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
         run: |
           {
             echo "### tofu plan"
@@ -58,12 +65,14 @@ jobs:
             tail -c 60000 plan.txt
             echo '```'
           } > comment.md
-          gh pr comment ${{ github.event.pull_request.number }} --body-file comment.md --edit-last --create-if-none
+          gh pr comment "$PR" --body-file comment.md --edit-last --create-if-none
 
   apply:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-26.04
     environment: production
+    permissions:
+      contents: read
     # One apply at a time; plans run with -lock=false and stay out of the queue, so a plan waiting for its approval
     # does not hold an apply back.
     concurrency:
@@ -81,6 +90,8 @@ jobs:
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2
         with:
           tofu_wrapper: false

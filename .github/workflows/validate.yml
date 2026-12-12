@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Tools
         env:
           # renovate: datasource=github-releases depName=kubernetes-sigs/kustomize
@@ -52,6 +54,8 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2
       - run: tofu -chdir=tofu fmt -check -recursive
       - run: tofu -chdir=tofu init -backend=false -input=false
@@ -61,6 +65,8 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: actionlint
         env:
           # renovate: datasource=github-releases depName=rhysd/actionlint
