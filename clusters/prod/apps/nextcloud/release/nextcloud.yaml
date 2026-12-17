@@ -172,7 +172,7 @@ spec:
       # than install a second instance over them.
       extraInitContainers:
         - name: prepare
-          image: docker.io/library/nextcloud:35.0.4-apache@sha256:af19c135547141b58b55a9e31b5212d8d6c25124f3cc7914b2c2c6447cd2ea72
+          image: docker.io/library/nextcloud:35.0.4-apache@sha256:96cdc543cdb9f211d6fbd68fc0fdc81e002fe796f053f20b4b36d8d89591be60
           command:
             - sh
             - -c
