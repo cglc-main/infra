@@ -64,9 +64,15 @@ jobs:
         with:
           persist-credentials: false
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2
+        with:
+          # scripts/check-cloud-init.sh pipes tofu console; the wrapper is only for step outputs, which are not used.
+          tofu_wrapper: false
       - run: tofu -chdir=tofu fmt -check -recursive
       - run: tofu -chdir=tofu init -backend=false -input=false
       - run: tofu -chdir=tofu validate
+      # A node rebuilt with this cloud-init must boot a k3s that starts: every *-arg item a string.
+      - name: cloud-init renders and the k3s config.yaml args are strings
+        run: scripts/check-cloud-init.sh
 
   workflows:
     runs-on: ubuntu-26.04

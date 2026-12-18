@@ -120,15 +120,18 @@ write_files:
       # SSO groups; both get the prefix oidc:, so no SSO name can pose as a system: user or group. Roles:
       # clusters/prod/infrastructure/configs/rbac. The issuer is reached through Traefik on this node (Floating IP on
       # lo); while the SSO is down, /etc/rancher/k3s/k3s.yaml still works (docs: access.md).
+      # Every oidc-* item is quoted: unquoted, "- oidc-groups-prefix=oidc:" ends in a colon and parses as a map, which
+      # k3s passes on as --[{oidc-groups-prefix=oidc <nil>}] and kube-apiserver does not start (2026-12-18). CI
+      # checks that every *-arg item is a string (scripts/check-cloud-init.sh).
       kube-apiserver-arg:
         - default-not-ready-toleration-seconds=30
         - default-unreachable-toleration-seconds=30
-        - oidc-issuer-url=https://auth.bulbashenko.com
-        - oidc-client-id=kubectl
-        - oidc-username-claim=email
-        - oidc-username-prefix=oidc:
-        - oidc-groups-claim=groups
-        - oidc-groups-prefix=oidc:
+        - "oidc-issuer-url=https://auth.bulbashenko.com"
+        - "oidc-client-id=kubectl"
+        - "oidc-username-claim=email"
+        - "oidc-username-prefix=oidc:"
+        - "oidc-groups-claim=groups"
+        - "oidc-groups-prefix=oidc:"
       kubelet-arg:
         - config=/etc/rancher/k3s/kubelet.yaml
       # etcd snapshots to Cloudflare R2, every 6 hours, kept 2 days (docs operations/restore.md).
