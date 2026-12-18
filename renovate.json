@@ -25,7 +25,7 @@
       "minimumReleaseAge": "2 hours"
     },
     {
-      "description": "Our apps' releases deploy themselves at any version: Flux smoke-tests them and revert-pin undoes a failure.",
+      "description": "Our apps' releases deploy themselves at any version: validate checks that the images are of that release and attested by its release workflow on main (scripts/verify-releases.sh), Flux smoke-tests them, and revert-pin undoes a failure.",
       "matchFileNames": [
         "clusters/prod/pins.env"
       ],
@@ -36,6 +36,29 @@
       "commitMessageTopic": "{{depName}}",
       "semanticCommitType": "deploy",
       "semanticCommitScope": null
+    },
+    {
+      "description": "auth: the release tag and its images' digests in one PR, titled with the version (revert-pin reverts that commit; Renovate then finds the merged PR with the same title and does not offer the version again).",
+      "matchFileNames": [
+        "clusters/prod/pins.env"
+      ],
+      "matchPackageNames": [
+        "cglc-main/auth",
+        "ghcr.io/cglc-main/auth-*"
+      ],
+      "groupName": "auth"
+    },
+    {
+      "description": "bulbashenko.com: as auth.",
+      "matchFileNames": [
+        "clusters/prod/pins.env"
+      ],
+      "matchPackageNames": [
+        "cglc-main/bulbashenko.com",
+        "ghcr.io/cglc-main/bulbashenko.com",
+        "ghcr.io/cglc-main/bulbashenko.com-*"
+      ],
+      "groupName": "bulbashenko.com"
     },
     {
       "description": "k3s: patch releases go on their own (system-upgrade-controller, node by node); minors and majors wait for a person.",
@@ -75,6 +98,19 @@
         "rancher/k3s-upgrade"
       ],
       "enabled": false
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "Images of our apps in pins.env: `# image: <name>:<version>` above the line with its digest. The tag and the digest move together; the version itself comes from the app's release tags (`# renovate:` lines, org preset).",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)clusters/prod/pins\\.env$/"
+      ],
+      "matchStrings": [
+        "#\\s*image:\\s*(?<depName>[^\\s:]+):(?<currentValue>\\S+)\\s*\\n[A-Z0-9_]+=(?<currentDigest>sha256:[0-9a-f]{64})"
+      ],
+      "datasourceTemplate": "docker"
     }
   ]
 }

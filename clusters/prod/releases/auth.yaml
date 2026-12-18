@@ -27,7 +27,7 @@ spec:
   prune: true
   wait: true
   images:
-    - { name: ghcr.io/cglc-main/auth-ui, newTag: "${AUTH_VERSION}" }
+    - { name: ghcr.io/cglc-main/auth-ui, newTag: "${AUTH_VERSION}", digest: "${AUTH_UI_DIGEST}" }
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
@@ -45,4 +45,4 @@ spec:
   wait: true
   force: true
   images:
-    - { name: ghcr.io/cglc-main/auth-e2e, newTag: "${AUTH_VERSION}" }
+    - { name: ghcr.io/cglc-main/auth-e2e, newTag: "${AUTH_VERSION}", digest: "${AUTH_E2E_DIGEST}" }
