@@ -1,0 +1,8 @@
+# Who may do what in the cluster, by SSO group (docs: access.md). kubectl signs in through the SSO (OIDC, client
+# kubectl): the API server prefixes its users and groups with oidc: (hosts/cloud-init.yaml). The Flux web UI
+# impersonates the SSO groups as they are, without a prefix (flux-system/flux-operator.yaml).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - infra-viewer.yaml
+  - bindings.yaml
